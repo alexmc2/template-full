@@ -32,6 +32,7 @@ type HeroCarouselImage = {
 type HeroFullCarouselProps = {
   images: HeroCarouselImage[];
   autoAdvanceInterval?: number;
+  objectFit?: "cover" | "contain";
 };
 
 const DEFAULT_INTERVAL_MS = 12000;
@@ -39,6 +40,7 @@ const DEFAULT_INTERVAL_MS = 12000;
 export function HeroFullCarousel({
   images,
   autoAdvanceInterval = DEFAULT_INTERVAL_MS,
+  objectFit = "cover",
 }: HeroFullCarouselProps) {
   const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -187,7 +189,9 @@ export function HeroFullCarousel({
                   fill
                   priority={index === 0}
                   fetchPriority={index === 0 ? 'high' : 'auto'}
-                  className="object-cover"
+                  className={cn(
+                    objectFit === 'contain' ? 'object-contain' : 'object-cover'
+                  )}
                   sizes="100vw"
                   placeholder={
                     carouselImage?.asset?.metadata?.lqip ? 'blur' : undefined

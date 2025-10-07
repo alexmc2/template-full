@@ -52,9 +52,13 @@ export const heroFlexQuery = groq`
       maxWidth,
       fit,
       align,
+      autoAdvanceInterval,
       lottieSize,
       lottieHeight,
       image {
+        ${imageQuery}
+      },
+      images[]{
         ${imageQuery}
       },
       lottie {

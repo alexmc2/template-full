@@ -518,12 +518,13 @@ export default defineType({
           options: {
             list: [
               { title: "Image", value: "image" },
+              { title: "Image Carousel", value: "carousel" },
               { title: "Lottie Animation", value: "lottie" },
             ],
             layout: "radio",
           },
           description:
-            "Choose whether the hero media area renders an image or a Lottie animation.",
+            "Choose whether the hero media area renders a single image, an image carousel, or a Lottie animation.",
         }),
         defineField({
           name: "image",
@@ -544,6 +545,33 @@ export default defineType({
           hidden: ({ parent }) => parent?.type !== "image",
           description:
             "Upload the primary hero image displayed within the media area.",
+        }),
+        defineField({
+          name: "images",
+          title: "Carousel Images",
+          type: "array",
+          of: [
+            defineArrayMember({
+              type: "image",
+              options: { hotspot: true },
+              fields: [
+                defineField({
+                  name: "alt",
+                  title: "Alternative Text",
+                  type: "string",
+                  description:
+                    "Describe the carousel image for assistive technologies.",
+                  validation: (rule) =>
+                    rule.max(160).warning("Keep alt text under 160 characters."),
+                }),
+              ],
+            }),
+          ],
+          hidden: ({ parent }) => parent?.type !== "carousel",
+          description:
+            "Add two or more images to cycle through within the hero media area.",
+          validation: (rule) =>
+            rule.min(2).warning("Add at least two images for a carousel experience."),
         }),
         defineField({
           name: "lottie",
@@ -617,6 +645,18 @@ export default defineType({
           },
           description:
             "Choose how the media scales inside its bounding box in the hero media area.",
+        }),
+        defineField({
+          name: "autoAdvanceInterval",
+          title: "Carousel Auto-Advance (ms)",
+          type: "number",
+          hidden: ({ parent }) => parent?.type !== "carousel",
+          description:
+            "Override the default 12 second interval between slides in the carousel.",
+          validation: (rule) =>
+            rule
+              .min(2000)
+              .warning("Keep the interval above 2 seconds to ensure readability."),
         }),
         defineField({
           name: "align",

@@ -217,17 +217,19 @@ export default function ContactForm({
                       formFieldBaseClasses,
                       'flex min-h-[160px] resize-y px-3 py-3'
                     )}
-                    placeholder="How can we help?"
+                    placeholder="Your message"
                   />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-          <Button type="submit" disabled={isSubmitting} className="dark:bg-sky-500">
-            {isSubmitting && (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            )}
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="dark:bg-sky-500"
+          >
+            {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {cleanedSubmitLabel || 'Send message'}
           </Button>
         </form>

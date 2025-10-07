@@ -10,6 +10,7 @@ import PortableTextRenderer from "@/components/portable-text-renderer";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button1";
 import { HeroFlexLottie } from "./hero-flex-lottie";
+import { HeroFullCarousel } from "./hero-full-carousel";
 
 const SECTION_HORIZONTAL_CLASS = "px-4 sm:px-6 lg:px-12";
 
@@ -221,8 +222,9 @@ type HeroFlexLottieAsset = {
 };
 
 type HeroFlexMedia = {
-  type?: "image" | "lottie" | null;
+  type?: "image" | "carousel" | "lottie" | null;
   image?: SanityImageWithMetadata | null;
+  images?: SanityImageWithMetadata[] | null;
   lottie?: HeroFlexLottieAsset | null;
   lottieSize?: LottieSizeOption | null;
   lottieHeight?: LottieHeightOption | null;
@@ -231,6 +233,7 @@ type HeroFlexMedia = {
   maxWidth?: number | null;
   fit?: "contain" | "cover" | null;
   align?: MediaAlignOption | null;
+  autoAdvanceInterval?: number | null;
 };
 
 type HeroFlexBackground = {
@@ -512,6 +515,62 @@ function renderMediaContent(
 ): MediaRenderResult | null {
   if (!media) {
     return null;
+  }
+
+  if (media.type === "carousel") {
+    const images = Array.isArray(media.images)
+      ? media.images.filter((item): item is NonNullable<typeof item> => !!item?.asset?._id)
+      : [];
+
+    if (images.length === 0) {
+      return null;
+    }
+
+    const objectFit = media.fit === "contain" ? "contain" : "cover";
+    const autoAdvanceInterval =
+      typeof media.autoAdvanceInterval === "number" && media.autoAdvanceInterval > 0
+        ? media.autoAdvanceInterval
+        : undefined;
+
+    if (variant === "fullBleed") {
+      return {
+        node: (
+          <div className="absolute inset-0 overflow-hidden">
+            <HeroFullCarousel
+              images={images}
+              autoAdvanceInterval={autoAdvanceInterval}
+              objectFit={objectFit}
+            />
+          </div>
+        ),
+      };
+    }
+
+    const firstImage = images[0];
+    const dimensions = firstImage?.asset?.metadata?.dimensions;
+    const aspectRatio =
+      dimensions?.width && dimensions?.height && dimensions.width > 0 && dimensions.height > 0
+        ? `${dimensions.width}/${dimensions.height}`
+        : undefined;
+
+    const wrapperStyle: CSSProperties = {
+      aspectRatio: aspectRatio ?? "4/3",
+    };
+
+    return {
+      node: (
+        <HeroFullCarousel
+          images={images}
+          autoAdvanceInterval={autoAdvanceInterval}
+          objectFit={objectFit}
+        />
+      ),
+      wrapperClassName: cn(
+        "relative w-full overflow-hidden rounded-3xl",
+        objectFit === "contain" ? "bg-white" : undefined
+      ),
+      wrapperStyle,
+    };
   }
 
   if (media.type === "lottie") {
